@@ -1,0 +1,12 @@
+# Caddy handles TLS automatically.
+read.example.org {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080
+}
+
+# Under a sub-path (set server.base_path = "/substack"); `handle` keeps the prefix:
+# example.org {
+#     handle /substack/* {
+#         reverse_proxy 127.0.0.1:8080
+#     }
+# }

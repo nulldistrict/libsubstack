@@ -1,0 +1,34 @@
+# Works with `docker compose up -d` and `podman compose up -d` (or podman-compose).
+# Copy config.example.toml to config.toml first and set media.secret_key.
+services:
+  libsubstack:
+    build: .
+    image: localhost/libsubstack:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"     # put your reverse proxy in front of this
+    volumes:
+      # ":Z" relabels the file for SELinux (Fedora, RHEL); it is ignored elsewhere.
+      - ./config.toml:/config/config.toml:ro,Z
+    environment:
+      LIBSUBSTACK_CACHE_BACKEND: redis
+      LIBSUBSTACK_CACHE_REDIS_URL: redis://valkey:6379/0
+      LIBSUBSTACK_SERVER_FORWARDED_ALLOW_IPS: "*"   # only the reverse proxy can reach this port
+    depends_on: [valkey]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+
+  valkey:
+    image: docker.io/valkey/valkey:8-alpine
+    restart: unless-stopped
+    user: "999:1000"   # the image's valkey user; skips the entrypoint's privilege drop (needs no capabilities)
+    command: ["valkey-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

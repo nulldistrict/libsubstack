@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import note_card %}
+{% block title %}Note by {{ note.author.name }}{% endblock %}
+{% block content %}
+<div class="list">
+{% if note.kind == "note" %}{{ note_card(note, link=False) }}{% endif %}
+</div>
+<p class="meta"><a href="{{ original }}" rel="noopener noreferrer nofollow">Open on Substack ↗</a></p>
+{% if branches %}
+<h2 class="section-title">Replies</h2>
+<div class="list">
+{% for b in branches %}
+  {{ note_card(b) }}
+  {% if b.children %}<div class="thread">{% for c in b.children %}{{ note_card(c) }}{% endfor %}</div>{% endif %}
+{% endfor %}
+</div>
+{% endif %}
+{% if next_link %}<nav class="pager"><span></span><a href="{{ next_link }}" rel="next">More replies →</a></nav>{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="page-title">Settings</h1>
+<form class="settings" action="{{ u('/settings/set') }}" method="get">
+  <input type="hidden" name="return" value="{{ back }}">
+  <fieldset>
+    <legend>Theme</legend>
+    <div class="swatches">
+    {% for t in themes %}<label><input type="radio" name="theme" value="{{ t }}"{% if prefs.theme == t %} checked{% endif %}> {{ t|capitalize }}</label>{% endfor %}
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Reading font</legend>
+    {% for f in fonts %}<label><input type="radio" name="font" value="{{ f }}"{% if prefs.font == f %} checked{% endif %}> {{ "Sans-serif" if f == "sans" else "Serif" }}</label>{% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Images</legend>
+    <label><input type="radio" name="images" value="1"{% if prefs.images %} checked{% endif %}> Show images</label>
+    <label><input type="radio" name="images" value="0"{% if not prefs.images %} checked{% endif %}> Text only (lighter; links instead of images)</label>
+  </fieldset>
+  <button type="submit">Save</button> <a class="muted" href="{{ back }}">Cancel</a>
+</form>
+{% endblock %}

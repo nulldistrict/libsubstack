@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="error">
+  <p class="code">{{ status }}</p>
+  <h1>{{ title }}</h1>
+  {% if message %}<p class="muted">{{ message }}</p>{% endif %}
+  <p><a href="{{ u('/') }}">← Home</a></p>
+</section>
+{% endblock %}

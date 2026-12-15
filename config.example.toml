@@ -1,0 +1,48 @@
+# libsubstack configuration. Copy to config.toml and adjust.
+# Every key can also be set with an environment variable named
+# LIBSUBSTACK_<SECTION>_<KEY>, e.g. LIBSUBSTACK_SERVER_PORT=9000.
+
+[server]
+host = "127.0.0.1"          # use "0.0.0.0" inside Docker
+port = 8080
+# Serve under a sub-path behind a reverse proxy, e.g. "/substack".
+# The proxy must pass the prefix through unchanged (do not strip it).
+base_path = ""
+# Public URL used for absolute links in RSS feeds, e.g. "https://read.example.org".
+# Leave empty to derive it from the request (requires correct X-Forwarded-* headers).
+public_url = ""
+# IPs allowed to set X-Forwarded-For/Proto (your reverse proxy). "*" trusts everyone.
+forwarded_allow_ips = "127.0.0.1"
+workers = 1
+log_level = "info"
+
+[upstream]
+timeout = 15.0
+max_concurrency = 16        # simultaneous requests to Substack
+# proxy = "socks5://127.0.0.1:9050"   # optional: route all outbound traffic (e.g. Tor)
+
+[cache]
+backend = "memory"          # "memory" or "redis" (Redis / Valkey / KeyDB)
+redis_url = "redis://localhost:6379/0"
+max_entries = 2000          # memory backend only
+# TTLs in seconds
+ttl_post = 1800
+ttl_list = 600
+ttl_profile = 1800
+ttl_search = 300
+ttl_comments = 300
+ttl_publication = 3600
+
+[media]
+enabled = true
+# REQUIRED for stable media URLs: generate with `python -c "import secrets; print(secrets.token_hex(32))"`
+secret_key = ""
+allow_any_host = true       # also proxy external images embedded in posts (private IPs are always blocked)
+browser_max_age = 604800
+
+[ui]
+instance_name = "libsubstack"
+default_theme = "auto"      # auto | light | dark | sepia | black
+page_size = 12
+youtube_frontend = ""       # e.g. "https://yewtu.be" to rewrite YouTube links to Invidious
+show_comments = true

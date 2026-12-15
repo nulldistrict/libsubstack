@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, item, pager %}
+{% block title %}{{ user.name }} (@{{ user.handle }}){% endblock %}
+{% block head %}<link rel="alternate" type="application/rss+xml" title="{{ user.name }}" href="{{ feed_url }}">{% endblock %}
+{% block content %}
+<header class="profile-head">
+  {{ avatar(user, "lg") }}
+  <div>
+    <h1>{{ user.name }}</h1>
+    <p class="meta"><span>@{{ user.handle }}</span>{% if prof.subscriberCountString %}<span>{{ prof.subscriberCountString }}</span>{% endif %}{% if prof.followerCount %}<span>{{ compact(prof.followerCount) }} followers</span>{% endif %}</p>
+    {% if bio %}<div class="prose bio">{{ bio }}</div>{% endif %}
+    <p class="meta"><a href="{{ feed_url }}">RSS</a><a href="{{ original }}" rel="noopener noreferrer nofollow">Open on Substack ↗</a></p>
+  </div>
+</header>
+{% if pubs %}
+<h2 class="section-title">Publications</h2>
+<ul class="pub-list">
+{% for p in pubs %}<li>{% if p.logo %}<img class="avatar square" src="{{ p.logo }}" alt="">{% endif %}<a href="{{ p.url }}">{{ p.name }}</a>{% if p.role and p.role != 'admin' %}&nbsp;<span class="muted">({{ p.role }})</span>{% endif %}</li>{% endfor %}
+</ul>
+{% endif %}
+<nav class="tabs" aria-label="Activity filter">
+  <a href="{{ u('/@' ~ user.handle) }}"{% if show == 'all' %} aria-current="page"{% endif %}>Activity</a>
+  <a href="{{ u('/@' ~ user.handle) }}?show=notes"{% if show == 'notes' %} aria-current="page"{% endif %}>Notes</a>
+  <a href="{{ u('/@' ~ user.handle) }}?show=posts"{% if show == 'posts' %} aria-current="page"{% endif %}>Posts</a>
+</nav>
+{% if not items %}<p class="empty">Nothing {% if not first_page or show != 'all' %}more {% endif %}to show here{% if next_link %}; try older items{% endif %}.</p>{% endif %}
+<div class="list">
+{% for i in items %}{{ item(i) }}{% endfor %}
+</div>
+{{ pager(next_link, u('/@' ~ user.handle) ~ qs(request, cursor=''), first_page) }}
+{% endblock %}

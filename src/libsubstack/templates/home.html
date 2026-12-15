@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block top %}
+<header class="top" style="justify-content:flex-end"><a href="{{ u('/settings') }}?return={{ u('/')|urlencode }}">Settings</a></header>
+{% endblock %}
+{% block content %}
+<div class="center">
+  <h1>{{ cfg.ui.instance_name }}</h1>
+  <p>An alternative Substack front end</p>
+  <form class="search big" action="{{ u('/search') }}" method="get" role="search">
+    <input type="search" name="q" placeholder="Search, or paste a Substack link" aria-label="Search" maxlength="200" autofocus>
+    <select name="type" aria-label="Search for">
+      <option value="all">Posts &amp; notes</option>
+      <option value="pubs">Publications</option>
+      <option value="people">People</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  <div class="help">
+    <p>Paste any Substack URL, type <code>@handle</code>, or open <code>{{ u('/pub/') }}&lt;name&gt;</code> for <code>name.substack.com</code>.<br>
+    Add <code>/feed</code> to a publication or profile for RSS.</p>
+  </div>
+</div>
+{% endblock %}

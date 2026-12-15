@@ -1,0 +1,30 @@
+# Podman Quadlet: libsubstack itself. Build the image first:
+#   podman build -t localhost/libsubstack:latest .
+# and put your config at ~/.config/libsubstack/config.toml (rootless)
+# or /etc/libsubstack/config.toml (rootful; change Volume= below).
+[Unit]
+Description=libsubstack, an alternative Substack front end
+Requires=libsubstack-valkey.service
+After=libsubstack-valkey.service
+
+[Container]
+ContainerName=libsubstack
+Image=localhost/libsubstack:latest
+Network=libsubstack.network
+PublishPort=127.0.0.1:8080:8080
+Volume=%h/.config/libsubstack/config.toml:/config/config.toml:ro,Z
+Environment=LIBSUBSTACK_CACHE_BACKEND=redis
+Environment=LIBSUBSTACK_CACHE_REDIS_URL=redis://libsubstack-valkey:6379/0
+Environment=LIBSUBSTACK_SERVER_FORWARDED_ALLOW_IPS=*
+ReadOnly=true
+DropCapability=ALL
+NoNewPrivileges=true
+HealthCmd=python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"
+HealthInterval=30s
+HealthStartPeriod=5s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

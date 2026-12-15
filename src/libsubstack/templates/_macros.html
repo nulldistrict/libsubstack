@@ -1,0 +1,92 @@
+{% macro avatar(user, size="sm") -%}
+{% if user.photo %}<img class="avatar {{ size }}" src="{{ user.photo }}" alt="" loading="lazy" decoding="async">{% else %}<span class="avatar {{ size }}" aria-hidden="true">{{ (user.name or "?")[:1] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro post_card(p, show_pub=False) -%}
+<article class="entry">
+  {% if p.restacked_by %}<p class="context">↻ Restacked by <a href="{{ p.restacked_by.url }}">{{ p.restacked_by.name }}</a></p>{% endif %}
+  {% if show_pub and p.pub_name %}<p class="context"><a href="{{ p.pub_url }}">{{ p.pub_name }}</a></p>{% endif %}
+  <h2><a href="{{ p.url }}">{{ p.title }}</a></h2>
+  {% if p.subtitle %}<p class="sub">{{ p.subtitle|truncate(220) }}</p>{% endif %}
+  <p class="meta">
+    {% if p.author %}<span>{{ p.author }}</span>{% endif %}
+    {% if p.date %}<time datetime="{{ p.date }}">{{ p.date|date }}</time>{% endif %}
+    {% if p.minutes %}<span>{{ p.minutes }} min read</span>{% endif %}
+    {% if p.type == "podcast" %}<span class="badge">audio</span>{% endif %}
+    {% if p.paid %}<span class="badge">paid</span>{% endif %}
+    {% if p.comments %}<span>{{ compact(p.comments) }} comments</span>{% endif %}
+  </p>
+</article>
+{%- endmacro %}
+
+{% macro attachments(list) -%}
+{% for a in list %}
+  {% if a.kind == "image" %}
+    {% if a.src %}<a class="note-image" href="{{ a.full }}"><img src="{{ a.src }}" alt="" loading="lazy" decoding="async"{% if a.w and a.h %} width="{{ a.w }}" height="{{ a.h }}"{% endif %}></a>
+    {% else %}<p class="muted"><a href="{{ a.full }}">[image]</a></p>{% endif %}
+  {% elif a.kind == "post" %}
+    <a class="embed-card" href="{{ a.url }}"><strong>{{ a.title }}</strong>{% if a.pub_name %}<span class="embed-meta">{{ a.pub_name }}</span>{% endif %}</a>
+  {% elif a.kind == "link" %}
+    <a class="embed-card" href="{{ a.url }}" rel="noopener noreferrer nofollow"><strong>{{ a.title|truncate(140) }}</strong><span class="embed-meta">{{ a.host }}</span></a>
+  {% elif a.kind == "quote" %}
+    <div class="quoted">{{ note_inner(a.note, compact=True) }}</div>
+  {% elif a.kind == "media" %}
+    <p class="muted">[{{ a.label }}: open the original to play]</p>
+  {% endif %}
+{% endfor %}
+{%- endmacro %}
+
+{% macro note_inner(n, compact=False, link=True) -%}
+<header class="note-head">
+  {{ avatar(n.author) }}
+  <span class="who">{% if n.author.url %}<a href="{{ n.author.url }}">{{ n.author.name }}</a>{% else %}<strong>{{ n.author.name }}</strong>{% endif %}{{ " " }}
+  {%- if n.author.handle %}<span class="muted">@{{ n.author.handle }}</span>{% endif %}</span>
+  {% if n.date %}{% if link and n.url %}<a class="when" href="{{ n.url }}"><time datetime="{{ n.date }}" title="{{ n.date|date(True) }}">{{ n.date|reldate }}</time></a>{% else %}<time class="when" datetime="{{ n.date }}">{{ n.date|reldate }}</time>{% endif %}{% endif %}
+</header>
+<div class="note-body prose{% if n.long and link %} clamp{% endif %}">{{ n.body }}</div>
+{% if n.long and link and n.url %}<p class="more"><a href="{{ n.url }}">Show full note →</a></p>{% endif %}
+{% if not compact %}{{ attachments(n.attachments) }}{% endif %}
+{%- endmacro %}
+
+{% macro note_card(n, link=True) -%}
+<article class="entry note">
+  {% if n.restacked_by %}<p class="context">↻ Restacked by <a href="{{ n.restacked_by.url }}">{{ n.restacked_by.name }}</a></p>{% endif %}
+  {% if n.on_post %}<p class="context">Comment on <a href="{{ n.on_post.url }}">{{ n.on_post.title }}</a></p>{% endif %}
+  {% if n.parent %}<div class="parent">{{ note_inner(n.parent, compact=True) }}</div>{% endif %}
+  {{ note_inner(n, link=link) }}
+  <p class="meta stats">
+    {% if n.url and link %}<a href="{{ n.url }}">{{ compact(n.replies) }} {{ "reply" if n.replies == 1 else "replies" }}</a>{% else %}<span>{{ compact(n.replies) }} {{ "reply" if n.replies == 1 else "replies" }}</span>{% endif %}
+    <span>♥ {{ compact(n.likes) }}</span>
+    {% if n.restacks %}<span>↻ {{ compact(n.restacks) }}</span>{% endif %}
+  </p>
+</article>
+{%- endmacro %}
+
+{% macro item(i, show_pub=True) -%}
+{% if i.kind == "post" %}{{ post_card(i, show_pub=show_pub) }}{% elif i.kind == "note" %}{{ note_card(i) }}{% endif %}
+{%- endmacro %}
+
+{% macro comment(c) -%}
+<div class="comment" id="c-{{ c.id }}">
+  <p class="comment-head"><a href="{{ c.author.url }}">{{ c.author.name }}</a> <a class="muted" href="#c-{{ c.id }}"><time datetime="{{ c.date }}">{{ c.date|reldate }}</time></a>{% if c.likes %} <span class="muted">· ♥ {{ compact(c.likes) }}</span>{% endif %}</p>
+  <div class="prose comment-body">{% if c.body is none %}<p class="muted">[deleted]</p>{% else %}{{ c.body }}{% endif %}</div>
+  {% if c.children %}
+    {% if c.depth >= 3 %}
+    <details class="thread"><summary>{{ c.children|length }} more {{ "reply" if c.children|length == 1 else "replies" }}</summary>
+      {% for ch in c.children %}{{ comment(ch) }}{% endfor %}
+    </details>
+    {% else %}
+    <div class="thread">{% for ch in c.children %}{{ comment(ch) }}{% endfor %}</div>
+    {% endif %}
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro pager(next_link, first_link="", first_page=True) -%}
+{% if next_link or not first_page %}
+<nav class="pager" aria-label="Pagination">
+  {% if not first_page and first_link %}<a href="{{ first_link }}">← Newest</a>{% else %}<span></span>{% endif %}
+  {% if next_link %}<a href="{{ next_link }}" rel="next">Older →</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import comment %}
+{% block title %}Comments | {{ post.title }}{% endblock %}
+{% block content %}
+<p class="kicker"><a href="{{ post_url }}">← {{ post.title }}</a></p>
+<h1 class="page-title">{{ total }} comments</h1>
+<nav class="tabs" aria-label="Sort comments">
+  <a href="?sort=best_first"{% if sort == 'best_first' %} aria-current="page"{% endif %}>Top</a>
+  <a href="?sort=newest_first"{% if sort == 'newest_first' %} aria-current="page"{% endif %}>Newest</a>
+  <a href="?sort=oldest_first"{% if sort == 'oldest_first' %} aria-current="page"{% endif %}>Oldest</a>
+</nav>
+{% if not comments %}<p class="empty">No comments yet.</p>{% endif %}
+<div class="comments">
+{% for c in comments %}{{ comment(c) }}{% endfor %}
+</div>
+{% endblock %}

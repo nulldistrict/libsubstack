@@ -1,0 +1,17 @@
+# systemd unit for a non-Docker install (pip install into /opt/libsubstack/venv).
+[Unit]
+Description=libsubstack - private Substack front end
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/libsubstack/venv/bin/libsubstack --config /etc/libsubstack/config.toml
+DynamicUser=yes
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

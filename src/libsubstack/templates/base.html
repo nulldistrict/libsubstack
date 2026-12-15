@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="{{ prefs.theme }}" data-font="{{ prefs.font }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="{{ 'light dark' if prefs.theme == 'auto' else ('dark' if prefs.theme in ('dark', 'black') else 'light') }}">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}{% endblock %}{% if self.title() %} | {% endif %}{{ cfg.ui.instance_name }}</title>
+<link rel="stylesheet" href="{{ u('/static/style.css') }}?v={{ static_version }}">
+<link rel="icon" href="{{ u('/static/favicon.svg') }}" type="image/svg+xml">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="page">
+<a class="skip" href="#main">Skip to content</a>
+{% block top %}
+<header class="top">
+  <a class="brand" href="{{ u('/') }}">{{ cfg.ui.instance_name }}</a>
+  <form class="search" action="{{ u('/search') }}" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search, @handle or Substack URL" aria-label="Search" maxlength="200">
+  </form>
+  <a href="{{ u('/settings') }}?return={{ (request.url.path ~ (('?' ~ request.url.query) if request.url.query else ''))|urlencode }}">Settings</a>
+</header>
+{% endblock %}
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+<footer>
+  <p>{{ cfg.ui.instance_name }} {{ version }}</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import post_card, pager %}
+{% block title %}{{ pub.name or sub }}{% endblock %}
+{% block head %}<link rel="alternate" type="application/rss+xml" title="{{ pub.name }}" href="{{ feed_url }}">{% endblock %}
+{% block content %}
+<header class="pub-head">
+  {% if logo %}<img class="avatar lg square" src="{{ logo }}" alt="">{% endif %}
+  <div>
+    <h1>{{ pub.name or sub }}</h1>
+    {% if pub.hero_text %}<p class="lead">{{ pub.hero_text }}</p>{% endif %}
+    <p class="meta">
+      {% if pub.author_handle %}<a href="{{ u('/@' ~ pub.author_handle) }}">{{ pub.author_name or pub.author_handle }}</a>{% elif pub.author_name %}<span>{{ pub.author_name }}</span>{% endif %}
+      <a href="{{ feed_url }}">RSS</a>
+      <a href="{{ original }}" rel="noopener noreferrer nofollow">Open on Substack ↗</a>
+    </p>
+  </div>
+</header>
+<div class="toolbar">
+  <nav class="tabs" aria-label="Sort">
+    <a href="{{ u('/pub/' ~ sub) }}"{% if sort != 'top' and not pub_q %} aria-current="page"{% endif %}>Latest</a>
+    <a href="{{ u('/pub/' ~ sub) }}?sort=top"{% if sort == 'top' and not pub_q %} aria-current="page"{% endif %}>Top</a>
+  </nav>
+  <form class="search inline" action="{{ u('/pub/' ~ sub) }}" method="get" role="search">
+    <input type="search" name="q" value="{{ pub_q }}" placeholder="Search this publication" aria-label="Search this publication" maxlength="200">
+  </form>
+</div>
+{% if pub_q %}<p class="meta">Posts matching “{{ pub_q }}”<a href="{{ u('/pub/' ~ sub) }}">clear</a></p>{% endif %}
+{% if not posts %}<p class="empty">No posts found.</p>{% endif %}
+<div class="list">
+{% for p in posts %}{{ post_card(p) }}{% endfor %}
+</div>
+{{ pager(next_link, u('/pub/' ~ sub) ~ qs(request, cursor=''), first_page) }}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar as avatar_img %}
+{% block title %}{{ post.title }} | {{ authors[0].name if authors else pub.name }}{% endblock %}
+{% block head %}<link rel="alternate" type="application/rss+xml" title="{{ pub.name }}" href="{{ feed_url }}">{% endblock %}
+{% block content %}
+<article class="post">
+  <header class="post-head">
+    <p class="kicker"><a href="{{ u('/pub/' ~ sub) }}">{{ pub.name or sub }}</a></p>
+    <h1>{{ post.title }}</h1>
+    {% if post.subtitle %}<p class="lead">{{ post.subtitle }}</p>{% endif %}
+    <p class="meta byline">
+      {% for a in authors %}{% if a.url %}<a class="author" href="{{ a.url }}">{{ avatar_img(a) }}{{ a.name }}</a>{% else %}<span class="author">{{ avatar_img(a) }}{{ a.name }}</span>{% endif %}{% endfor %}
+      <span>on <time datetime="{{ post.post_date }}">{{ post.post_date|date }}</time></span>
+      {% if card.minutes %}<span>{{ card.minutes }} min read</span>{% endif %}
+      <a class="source" href="{{ original }}" rel="noopener noreferrer nofollow">Open post on Substack ↗</a>
+    </p>
+  </header>
+  {% if cover and not body %}<img class="cover" src="{{ cover }}" alt="">{% endif %}
+  {% if podcast %}<audio class="podcast" controls preload="none" src="{{ podcast }}">Your browser can't play this audio. <a href="{{ podcast }}">Download</a>.</audio>{% endif %}
+  <div class="prose body">{{ body }}</div>
+  {% if truncated %}
+  <p class="notice">This post is for paid subscribers; only the free preview is shown. <a href="{{ original }}" rel="noopener noreferrer nofollow">Read on Substack ↗</a></p>
+  {% endif %}
+  <footer class="post-foot">
+    {% if cfg.ui.show_comments %}<a href="{{ u('/pub/' ~ sub ~ '/p/' ~ post.slug ~ '/comments') }}">{{ compact(post.comment_count) }} comments</a>{% endif %}
+    {% if card.likes %}<span class="muted">♥ {{ compact(card.likes) }}</span>{% endif %}
+  </footer>
+  <nav class="pager" aria-label="More posts">
+    {% if next_url %}<a href="{{ next_url }}">← Newer</a>{% else %}<span></span>{% endif %}
+    {% if prev_url %}<a href="{{ prev_url }}">Older →</a>{% endif %}
+  </nav>
+</article>
+{% endblock %}

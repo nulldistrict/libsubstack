@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item, avatar %}
+{% block title %}{{ q }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Results for “{{ q }}”</h1>
+<nav class="tabs" aria-label="Result type">
+  <a href="{{ u('/search') }}?{{ {'q': q, 'type': 'all'}|urlencode }}"{% if kind == 'all' %} aria-current="page"{% endif %}>Posts &amp; notes</a>
+  <a href="{{ u('/search') }}?{{ {'q': q, 'type': 'pubs'}|urlencode }}"{% if kind == 'pubs' %} aria-current="page"{% endif %}>Publications</a>
+  <a href="{{ u('/search') }}?{{ {'q': q, 'type': 'people'}|urlencode }}"{% if kind == 'people' %} aria-current="page"{% endif %}>People</a>
+</nav>
+{% if not results %}<p class="empty">Nothing found.</p>{% endif %}
+<div class="list">
+{% for r in results %}
+  {% if r.kind == "pub" %}
+  <article class="entry row">
+    {% if r.logo %}<img class="avatar md square" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}
+    <div><h2><a href="{{ r.url }}">{{ r.name }}</a></h2>
+    {% if r.about %}<p class="sub">{{ r.about|truncate(200) }}</p>{% endif %}
+    <p class="meta">{% if r.author %}<span>{{ r.author }}</span>{% endif %}<span>{{ r.sub }}.substack.com</span></p></div>
+  </article>
+  {% elif r.kind == "person" %}
+  <article class="entry row">
+    {{ avatar(r, "md") }}
+    <div><h2><a href="{{ r.url }}">{{ r.name }}</a></h2><p class="meta"><span>@{{ r.handle }}</span></p>
+    {% if r.bio %}<p class="sub">{{ r.bio|truncate(200) }}</p>{% endif %}</div>
+  </article>
+  {% else %}
+  {{ item(r) }}
+  {% endif %}
+{% endfor %}
+</div>
+{% if next_link %}<nav class="pager"><span></span><a href="{{ u('/search') }}{{ next_link }}" rel="next">More →</a></nav>{% endif %}
+{% endblock %}

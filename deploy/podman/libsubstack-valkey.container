@@ -1,0 +1,21 @@
+# Podman Quadlet: Valkey cache for libsubstack (in-memory only, nothing written to disk).
+[Unit]
+Description=Valkey cache for libsubstack
+
+[Container]
+ContainerName=libsubstack-valkey
+Image=docker.io/valkey/valkey:8-alpine
+Exec=valkey-server --appendonly no --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""
+Network=libsubstack.network
+# Run as the image's valkey user so no capabilities are needed.
+User=999
+Group=1000
+ReadOnly=true
+DropCapability=ALL
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
